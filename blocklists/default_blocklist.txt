@@ -81,17 +81,36 @@ amplitude.com
 crazyegg.com
 mouseflow.com
 
-# --- Mobile ad SDKs ---
+# --- Mobile ad SDKs (mobile games) ---
 applovin.com
 unityads.unity3d.com
 chartboost.com
 vungle.com
+vunglecloud.com
 inmobi.com
 startapp.com
 adcolony.com
 ironsrc.com
+supersonicads.com
 mopub.com
 flurry.com
+admob.com
+smaato.net
+tapjoy.com
+pubnative.net
+mintegral.com
+pangleglobal.com
+moloco.com
+liftoff.io
+digitalturbine.com
+appsflyer.com
+adjust.com
+kochava.com
+glispa.com
+avocarrot.com
+persona.ly
+vpon.com
+an.yandex.ru
 
 # --- Misc trackers / ad servers ---
 adsystem.com
