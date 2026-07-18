@@ -1,0 +1,17 @@
+[Unit]
+Description=Telegram control bot for the local ad-blocker (status/restart/logs only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/local-ad-blocker
+ExecStart=/usr/bin/python3 /opt/local-ad-blocker/scripts/telegram_bot.py
+Restart=on-failure
+
+# Needed so /restart can run `sudo systemctl restart ad-blocker`. Add a
+# sudoers rule limited to exactly that command for the user this runs as,
+# e.g.:  <user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart ad-blocker
+User=root
+
+[Install]
+WantedBy=multi-user.target

@@ -4,3 +4,8 @@ __pycache__/
 .venv/
 *.egg-info/
 ad_blocker.log*
+
+# Telegram secrets and runtime state -- never commit these
+telegram_config.json
+.telegram_notify_state.json
+.telegram_bot_offset.json

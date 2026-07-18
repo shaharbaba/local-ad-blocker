@@ -15,19 +15,11 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-import dns.message
-import dns.query
-import dns.rcode
-import dns.rdatatype
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-BLOCKED_TEST_DOMAIN = "doubleclick.net"
-ALLOWED_TEST_DOMAIN = "example.com"
-
-
-def query(host: str, port: int, domain: str, timeout: float):
-    q = dns.message.make_query(domain, dns.rdatatype.A)
-    return dns.query.udp(q, host, port=port, timeout=timeout)
+from ad_blocker.health import check
 
 
 def main(argv=None) -> int:
@@ -37,33 +29,8 @@ def main(argv=None) -> int:
     parser.add_argument("--timeout", type=float, default=3.0)
     args = parser.parse_args(argv)
 
-    ok = True
-
-    try:
-        resp = query(args.host, args.port, BLOCKED_TEST_DOMAIN, args.timeout)
-        if resp.rcode() == dns.rcode.NXDOMAIN:
-            print(f"OK    blocking works  ({BLOCKED_TEST_DOMAIN} -> NXDOMAIN)")
-        else:
-            print(f"FAIL  {BLOCKED_TEST_DOMAIN} did not come back NXDOMAIN "
-                  f"(got {dns.rcode.to_text(resp.rcode())}) -- is the blocklist loaded?")
-            ok = False
-    except Exception as exc:
-        print(f"FAIL  no response from {args.host}:{args.port} -- is the server running? ({exc})")
-        ok = False
-
-    try:
-        resp = query(args.host, args.port, ALLOWED_TEST_DOMAIN, args.timeout)
-        if resp.rcode() == dns.rcode.NOERROR and resp.answer:
-            print(f"OK    forwarding works ({ALLOWED_TEST_DOMAIN} resolved normally)")
-        else:
-            print(f"FAIL  {ALLOWED_TEST_DOMAIN} did not resolve "
-                  f"(got {dns.rcode.to_text(resp.rcode())}) -- upstream DNS unreachable?")
-            ok = False
-    except Exception as exc:
-        print(f"FAIL  no response from {args.host}:{args.port} -- is the server running? ({exc})")
-        ok = False
-
-    print("STATUS: RUNNING" if ok else "STATUS: NOT WORKING")
+    ok, lines = check(args.host, args.port, args.timeout)
+    print("\n".join(lines))
     return 0 if ok else 1
 
 

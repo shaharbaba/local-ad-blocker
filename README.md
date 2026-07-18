@@ -108,6 +108,57 @@ monitor and can only check remotely (e.g. via Remote Desktop):
   blocked/allowed query and any crash, with timestamps — check it even
   when nothing was watching at the time.
 
+## Get a Telegram message if it crashes, and fix it from your phone
+
+Both parts below are optional and off by default (nothing changes until you
+create `telegram_config.json`). The bot only understands four fixed
+commands — `/status`, `/restart`, `/logs`, `/help` — and only ever replies
+to the one Telegram chat you configure. It cannot run arbitrary commands;
+that's intentional, so a leaked bot token or Telegram account can't be used
+to take over the computer.
+
+### 1. Create a Telegram bot and find your chat id
+
+1. In Telegram, message **@BotFather** → `/newbot` → follow the prompts.
+   You'll get a **bot token** that looks like `123456789:AA...`.
+2. Message your new bot anything (e.g. "hi") so it has a chat to reply to.
+3. Message **@userinfobot** to get your numeric **chat id** (or open
+   `https://api.telegram.org/bot<your token>/getUpdates` in a browser after
+   step 2 and look for `"chat":{"id":...}`).
+
+### 2. Configure it
+
+```bash
+cp telegram_config.example.json telegram_config.json
+```
+Edit `telegram_config.json` and fill in your `bot_token` and `chat_id`.
+This file holds a secret — it's already in `.gitignore`, never commit it.
+
+### 3. Crash alerts
+
+Nothing extra to do — `run.py` automatically looks for `telegram_config.json`
+and, if present, texts you when the server fails to start or crashes
+unexpectedly (max one message per 5 minutes, so a crash loop can't flood
+your phone).
+
+### 4. Control it from Telegram (`/status`, `/restart`, `/logs`)
+
+Run the bot alongside the server:
+```bash
+python3 scripts/telegram_bot.py
+```
+To have it survive reboots and restart itself too:
+- **Windows:** `powershell -ExecutionPolicy Bypass -File deploy\windows\install_windows_telegram_bot_task.ps1` (Administrator PowerShell)
+- **Linux:** copy `deploy/ad-blocker-telegram-bot.service` the same way as the main service (see below), then `sudo systemctl enable --now ad-blocker-telegram-bot`
+
+Message your bot on Telegram:
+- `/status` — runs the same real check as `check_status.py`
+- `/restart` — restarts the ad-blocker service (Windows Scheduled Task / systemd, whichever this machine uses)
+- `/logs 30` — last 30 lines of `ad_blocker.log` (default 20, max 200)
+- `/help` — lists the commands
+
+Messages from any other chat id are silently ignored.
+
 ---
 
 <details>
@@ -167,8 +218,10 @@ pip install -r requirements.txt pytest
 python3 -m pytest -v
 ```
 
-11 tests cover domain/subdomain matching, blocklist file loading, and a
-full end-to-end DNS round trip (blocked domains → NXDOMAIN, allowed domains
-→ forwarded to a fake upstream resolver, so tests don't need internet
-access).
+41 tests cover domain/subdomain matching, blocklist file loading, a full
+end-to-end DNS round trip (blocked domains → NXDOMAIN, allowed domains →
+forwarded to a fake upstream resolver), the health check, log tailing,
+service-restart command construction, and Telegram bot command parsing +
+chat-id authorization. None of it needs internet access or a real Telegram
+bot — network calls are faked/mocked.
 </details>

@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import logging
 import logging.handlers
+import socket
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ad_blocker.blocklist import Blocklist
 from ad_blocker.server import AdBlockerDNSServer
+from ad_blocker.telegram_client import notify
 
 DEFAULT_BLOCKLIST = Path(__file__).resolve().parent / "blocklists" / "default_blocklist.txt"
 DEFAULT_LOG_FILE = Path(__file__).resolve().parent / "ad_blocker.log"
@@ -36,6 +38,9 @@ def parse_args(argv=None):
     parser.add_argument("--upstream", default="1.1.1.1", help="upstream DNS server for allowed queries")
     parser.add_argument("--upstream-port", type=int, default=53)
     parser.add_argument("--log-file", default=str(DEFAULT_LOG_FILE), help="path to the log file (rotates automatically)")
+    parser.add_argument("--telegram-config", default=None,
+                         help="path to telegram_config.json (default: telegram_config.json next to run.py). "
+                              "If missing, Telegram notifications are silently skipped.")
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser.parse_args(argv)
 
@@ -72,11 +77,17 @@ def main(argv=None) -> int:
             upstream_host=args.upstream,
             upstream_port=args.upstream_port,
         )
-    except OSError:
+    except OSError as exc:
         log.exception(
             "Could not bind %s:%s -- port already in use (Docker, a VPN client, "
             "and other DNS tools are common culprits) or missing permission "
             "(port 53 needs admin/root).", args.host, args.port,
+        )
+        notify(
+            f"\U0001F534 Local Ad Blocker on {socket.gethostname()} failed to start: "
+            f"could not bind {args.host}:{args.port} ({exc}). "
+            f"Port may already be in use or permission is missing.",
+            config_path=args.telegram_config,
         )
         return 1
 
@@ -88,8 +99,14 @@ def main(argv=None) -> int:
         server.serve_forever()
     except KeyboardInterrupt:
         log.info("Shutting down (%s)", server.stats.summary())
-    except Exception:
+    except Exception as exc:
         log.exception("Server crashed unexpectedly")
+        notify(
+            f"\U0001F534 Local Ad Blocker on {socket.gethostname()} crashed: "
+            f"{type(exc).__name__}: {exc}. Check ad_blocker.log for the full traceback. "
+            f"It should restart automatically shortly.",
+            config_path=args.telegram_config,
+        )
         return 1
     finally:
         server.server_close()
