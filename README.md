@@ -64,6 +64,49 @@ Give it a minute — ads should start disappearing on that device.
 - In mobile games, a "watch an ad for a reward" button may hang instead of
   just skipping the ad — the game is still waiting for an ad that will
   never arrive. That's an expected side effect, not a bug.
+- **Windows only:** Windows Firewall blocks other devices from reaching
+  your server by default. The Windows setup below opens the needed rule
+  automatically; if you start it manually instead, you'll need to allow
+  inbound UDP port 53 yourself.
+
+## Leaving it running unattended (recommended for a desktop with no monitor)
+
+Just leaving a terminal window open isn't reliable — it stops on reboot, on
+Windows Update restarts, or if the process ever crashes. Set this up once
+and it takes care of itself.
+
+**Windows:**
+1. Open PowerShell **as Administrator**.
+2. From inside the `local-ad-blocker` folder, run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy\windows\install_windows_task.ps1
+   ```
+
+This registers a Scheduled Task that starts the server at boot — even with
+nobody logged in and the monitor disconnected — opens the firewall so other
+devices can reach it, and **automatically restarts it (up to 999 times) if
+it ever crashes.**
+
+**Linux:** see "Run it automatically" below.
+
+### How do I know it's actually still running?
+
+Run this anytime, from a terminal on the server machine:
+```bash
+python3 scripts/check_status.py
+```
+It sends the server a real DNS query and prints `STATUS: RUNNING` or
+`STATUS: NOT WORKING` — this checks that ad-blocking is actually working,
+not just that some process happens to be alive.
+
+A few other ways to check, especially useful after you've disconnected the
+monitor and can only check remotely (e.g. via Remote Desktop):
+- **Windows:** `Get-ScheduledTask -TaskName LocalAdBlocker | Get-ScheduledTaskInfo`
+  — `LastTaskResult: 0` means it's healthy; a non-zero value means it
+  crashed (Task Scheduler will already have restarted it automatically).
+- The log file `ad_blocker.log` (created next to `run.py`) records every
+  blocked/allowed query and any crash, with timestamps — check it even
+  when nothing was watching at the time.
 
 ---
 
@@ -79,7 +122,8 @@ sudo systemctl enable --now ad-blocker
 ```
 
 Now you don't need to keep a terminal window open — it starts on boot and
-restarts itself if it crashes.
+restarts itself if it crashes (`Restart=on-failure` in the unit file).
+Check on it with `systemctl status ad-blocker` or `python3 scripts/check_status.py`.
 </details>
 
 <details>

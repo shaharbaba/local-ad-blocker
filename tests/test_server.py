@@ -116,6 +116,17 @@ def test_allowed_domain_forwards_to_upstream(running_server):
     assert server.stats.blocked == 0
 
 
+def test_port_already_in_use_raises(running_server):
+    """A second instance on the same host:port must fail loudly (not
+    silently double-bind) so operators/process managers can detect and
+    react to real port conflicts, e.g. Docker or a VPN client already
+    holding port 53."""
+    server, port = running_server
+    blocklist = Blocklist(["ads.example.com"])
+    with pytest.raises(OSError):
+        AdBlockerDNSServer("127.0.0.1", port, blocklist)
+
+
 def test_only_opted_in_queries_are_touched(running_server):
     """Sanity check on the opt-in model: the server only ever sees and acts
     on DNS queries sent *to it*. A device that never configures this

@@ -64,7 +64,10 @@ class _DNSHandler(socketserver.BaseRequestHandler):
 
 
 class AdBlockerDNSServer(socketserver.ThreadingUDPServer):
-    allow_reuse_address = True
+    # Deliberately NOT setting allow_reuse_address: UDP sockets don't have a
+    # TCP-style TIME_WAIT to work around, and allowing address reuse would
+    # let a second instance (or something else, e.g. Docker/a VPN client)
+    # silently double-bind port 53 instead of failing loudly with EADDRINUSE.
 
     def __init__(
         self,
