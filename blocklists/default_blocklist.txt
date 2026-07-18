@@ -1,0 +1,108 @@
+# Default ad/tracker domain blocklist.
+# One domain per line. Blocking a domain also blocks all its subdomains
+# (e.g. "doubleclick.net" also blocks "ad.doubleclick.net").
+# Run scripts/update_blocklist.py on the machine running the server
+# (needs internet access) to merge in a much larger public list.
+
+# --- Google / DoubleClick ad network ---
+doubleclick.net
+doubleclick.com
+googlesyndication.com
+googleadservices.com
+google-analytics.com
+googletagmanager.com
+googletagservices.com
+adservice.google.com
+pagead2.googlesyndication.com
+adsense.google.com
+
+# --- Facebook / Meta ---
+ads.facebook.com
+an.facebook.com
+connect.facebook.net
+pixel.facebook.com
+
+# --- Amazon ---
+amazon-adsystem.com
+aax.amazon-adsystem.com
+
+# --- Major ad exchanges / DSPs / SSPs ---
+adnxs.com
+adsrvr.org
+criteo.com
+criteo.net
+pubmatic.com
+rubiconproject.com
+openx.net
+casalemedia.com
+contextweb.com
+bidswitch.net
+smartadserver.com
+media.net
+yieldmo.com
+sharethrough.com
+spotxchange.com
+teads.tv
+mgid.com
+revcontent.com
+zergnet.com
+adroll.com
+bluekai.com
+exelator.com
+mathtag.com
+turn.com
+tapad.com
+adform.net
+33across.com
+lijit.com
+sovrn.com
+indexexchange.com
+lkqd.net
+gumgum.com
+undertone.com
+yieldlab.net
+sonobi.com
+triplelift.com
+loopme.com
+appnexus.com
+outbrain.com
+taboola.com
+
+# --- Analytics / tracking (commonly bundled with ads) ---
+scorecardresearch.com
+quantserve.com
+moatads.com
+chartbeat.com
+hotjar.com
+mixpanel.com
+segment.io
+segment.com
+amplitude.com
+crazyegg.com
+mouseflow.com
+
+# --- Mobile ad SDKs ---
+applovin.com
+unityads.unity3d.com
+chartboost.com
+vungle.com
+inmobi.com
+startapp.com
+adcolony.com
+ironsrc.com
+mopub.com
+flurry.com
+
+# --- Misc trackers / ad servers ---
+adsystem.com
+adtechus.com
+advertising.com
+2mdn.net
+serving-sys.com
+bidvertiser.com
+propellerads.com
+popads.net
+exoclick.com
+juicyads.com
+trafficjunky.com
+adcash.com
